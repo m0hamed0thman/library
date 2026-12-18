@@ -1,0 +1,166 @@
+@base = http://localhost:8080/api
+
+### ===== Authors =====
+GET {{base}}/authors
+
+###
+GET {{base}}/authors/1
+
+###
+GET {{base}}/authors/1/books
+
+###
+POST {{base}}/authors
+Content-Type: application/json
+
+{"name": "Tawfiq al-Hakim", "country": "Egypt"}
+
+###
+PUT {{base}}/authors/2
+Content-Type: application/json
+
+{"name": "Ahmed Khaled Tawfik", "country": "Egypt"}
+
+###
+# 400: name is blank
+POST {{base}}/authors
+Content-Type: application/json
+
+{"name": ""}
+
+###
+# 404: author doesn't exist
+GET {{base}}/authors/999
+
+###
+# 409: author has books
+DELETE {{base}}/authors/1
+
+### ===== Books =====
+GET {{base}}/books
+
+###
+GET {{base}}/books/1
+
+###
+POST {{base}}/books
+Content-Type: application/json
+
+{"title": "Return of the Spirit", "isbn": "333", "publishedYear": 1933, "copies": 1, "authorId": 1}
+
+###
+PUT {{base}}/books/1
+Content-Type: application/json
+
+{"title": "Palace Walk", "isbn": "9780385264662", "publishedYear": 1956, "copies": 4, "authorId": 1}
+
+###
+# 400: year out of range, copies below 1
+POST {{base}}/books
+Content-Type: application/json
+
+{"title": "Bad", "isbn": "444", "publishedYear": 1200, "copies": 0, "authorId": 1}
+
+###
+# 404: authorId doesn't exist
+POST {{base}}/books
+Content-Type: application/json
+
+{"title": "X", "isbn": "555", "publishedYear": 2000, "copies": 1, "authorId": 999}
+
+###
+# 409 Rule 1: duplicate isbn
+POST {{base}}/books
+Content-Type: application/json
+
+{"title": "Copy", "isbn": "9780385264662", "publishedYear": 1956, "copies": 1, "authorId": 1}
+
+###
+# 409: book has loans
+DELETE {{base}}/books/2
+
+### ===== Members =====
+GET {{base}}/members
+
+###
+GET {{base}}/members/1
+
+###
+GET {{base}}/members/2/loans
+
+###
+POST {{base}}/members
+Content-Type: application/json
+
+{"name": "Youssef Hany", "email": "youssef@example.com"}
+
+###
+PUT {{base}}/members/2
+Content-Type: application/json
+
+{"name": "Omar Nabil", "email": "omar.nabil@example.com"}
+
+###
+# 400: bad email
+POST {{base}}/members
+Content-Type: application/json
+
+{"name": "Bad", "email": "not-an-email"}
+
+###
+# 404: member doesn't exist
+GET {{base}}/members/999/loans
+
+###
+# 409: member has loans
+DELETE {{base}}/members/1
+
+### ===== Loans =====
+GET {{base}}/loans
+
+###
+GET {{base}}/loans/1
+
+###
+POST {{base}}/loans
+Content-Type: application/json
+
+{"bookId": 1, "memberId": 2}
+
+###
+# 400: memberId missing
+POST {{base}}/loans
+Content-Type: application/json
+
+{"bookId": 1}
+
+###
+# 404: bookId doesn't exist
+POST {{base}}/loans
+Content-Type: application/json
+
+{"bookId": 999, "memberId": 1}
+
+###
+# 409 Rule 2: no free copies (Utopia has 2, both out)
+POST {{base}}/loans
+Content-Type: application/json
+
+{"bookId": 2, "memberId": 3}
+
+###
+# 409 Rule 3: member already has this book
+POST {{base}}/loans
+Content-Type: application/json
+
+{"bookId": 2, "memberId": 1}
+
+###
+PUT {{base}}/loans/1/return
+
+###
+# 409 Rule 4: already returned
+PUT {{base}}/loans/1/return
+
+###
+DELETE {{base}}/loans/1

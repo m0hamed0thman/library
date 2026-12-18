@@ -80,4 +80,11 @@ public class LoanService {
     private Loan getLoan(Long id) {
         return loanRepository.findById(id).orElseThrow(() -> new LoanNotFoundException(id));
     }
+
+    public List<LoanDto> findByMember(Long memberId) {
+    if (!memberRepository.existsById(memberId)) {
+        throw new MemberNotFoundException(memberId);
+    }
+    return loanRepository.findByMemberId(memberId).stream().map(LoanDto::from).toList();
+}
 }
